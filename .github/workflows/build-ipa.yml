@@ -19,10 +19,14 @@ on:
           - Release
           - Debug
       deployment_target:
-        description: 'Optional iOS deployment target override (e.g. 17.0, leave blank for Xcode default)'
+        description: 'iOS deployment target (default 17.0)'
         required: false
-        default: ''
+        default: '17.0'
         type: string
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: write
@@ -49,7 +53,7 @@ jobs:
       - name: Build Moonlight.app (iphoneos, unsigned)
         env:
           BUILD_CONFIG: ${{ inputs.configuration || 'Release' }}
-          DEPLOYMENT_TARGET_OVERRIDE: ${{ inputs.deployment_target || '' }}
+          DEPLOYMENT_TARGET_OVERRIDE: ${{ inputs.deployment_target || '17.0' }}
         run: |
           EXTRA_ARGS=()
           if [ -n "$DEPLOYMENT_TARGET_OVERRIDE" ]; then

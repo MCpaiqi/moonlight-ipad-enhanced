@@ -24,8 +24,6 @@ static const float REFRESH_CYCLE = 2.0f;
 #if TARGET_OS_TV
 static const int ITEM_PADDING = 50;
 static const int LABEL_DY = 40;
-#else
-static const int ITEM_PADDING = 0;
 #endif
 
 - (id) init {
