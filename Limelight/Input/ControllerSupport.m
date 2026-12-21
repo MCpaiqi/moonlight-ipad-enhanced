@@ -17,8 +17,6 @@
 @import GameController;
 @import AudioToolbox;
 
-static const double MOUSE_SPEED_DIVISOR = 1.25;
-
 @implementation ControllerSupport {
     id _controllerConnectObserver;
     id _controllerDisconnectObserver;
@@ -32,6 +30,9 @@ static const double MOUSE_SPEED_DIVISOR = 1.25;
     id<ControllerSupportDelegate> _delegate;
     
     BOOL _receivedMouseButtonEvents;
+    float _mouseSensitivity;
+    float _scrollSensitivity;
+    BOOL _remoteDesktopPointerMode;
     float accumulatedDeltaX;
     float accumulatedDeltaY;
     float accumulatedScrollX;
@@ -803,9 +804,17 @@ static const double MOUSE_SPEED_DIVISOR = 1.25;
 }
 
 -(void) registerMouseCallbacks:(GCMouse*) mouse {
+#if !TARGET_OS_TV
+    if (_remoteDesktopPointerMode) {
+        // In remote desktop pointer mode, let UIKit UIPointerInteraction handle
+        // absolute pointer movement and indirect mouse clicks natively.
+        return;
+    }
+#endif
     mouse.mouseInput.mouseMovedHandler = ^(GCMouseInput * _Nonnull mouse, float deltaX, float deltaY) {
-        self->accumulatedDeltaX += deltaX / MOUSE_SPEED_DIVISOR;
-        self->accumulatedDeltaY += -deltaY / MOUSE_SPEED_DIVISOR;
+        float sensitivity = self->_mouseSensitivity;
+        self->accumulatedDeltaX += deltaX * sensitivity;
+        self->accumulatedDeltaY += -deltaY * sensitivity;
         
         short truncatedDeltaX = (short)self->accumulatedDeltaX;
         short truncatedDeltaY = (short)self->accumulatedDeltaY;
@@ -852,7 +861,7 @@ static const double MOUSE_SPEED_DIVISOR = 1.25;
     // GCMouse for mice, so we will have to just use it and hope for the best.
 #if TARGET_OS_TV
     mouse.mouseInput.scroll.xAxis.valueChangedHandler = ^(GCControllerAxisInput * _Nonnull axis, float value) {
-        self->accumulatedScrollX += value;
+        self->accumulatedScrollX += value * self->_scrollSensitivity;
         
         short truncatedScrollX = (short)self->accumulatedScrollX;
         
@@ -864,7 +873,7 @@ static const double MOUSE_SPEED_DIVISOR = 1.25;
         }
     };
     mouse.mouseInput.scroll.yAxis.valueChangedHandler = ^(GCControllerAxisInput * _Nonnull axis, float value) {
-        self->accumulatedScrollY += value;
+        self->accumulatedScrollY += value * self->_scrollSensitivity;
         
         short truncatedScrollY = (short)self->accumulatedScrollY;
         
@@ -1046,7 +1055,11 @@ static const double MOUSE_SPEED_DIVISOR = 1.25;
     _oscController.playerIndex = 0;
 
     DataManager* dataMan = [[DataManager alloc] init];
-    _oscEnabled = (OnScreenControlsLevel)[[dataMan getSettings].onscreenControls integerValue] != OnScreenControlsLevelOff;
+    TemporarySettings* settings = [dataMan getSettings];
+    _oscEnabled = (OnScreenControlsLevel)[settings.onscreenControls integerValue] != OnScreenControlsLevelOff;
+    _mouseSensitivity = settings.mouseSensitivity;
+    _scrollSensitivity = settings.scrollSensitivity;
+    _remoteDesktopPointerMode = settings.remoteDesktopPointerMode;
     
     Log(LOG_I, @"Number of supported controllers connected: %d", [ControllerSupport getGamepadCount]);
     Log(LOG_I, @"Multi-controller: %d", _multiController);

@@ -90,11 +90,14 @@ static const CGFloat MIN_EXIT_SWIPE_DISTANCE = 100;
     
     [UIApplication sharedApplication].idleTimerDisabled = YES;
     
+    self.view.backgroundColor = [UIColor colorWithRed:0.043 green:0.055 blue:0.078 alpha:1.0];
+
     _settings = [[[DataManager alloc] init] getSettings];
     
     _stageLabel = [[UILabel alloc] init];
     [_stageLabel setUserInteractionEnabled:NO];
-    [_stageLabel setText:[NSString stringWithFormat:@"Starting %@...", self.streamConfig.appName]];
+    [_stageLabel setText:[NSString stringWithFormat:MLString(@"stream.starting", @"Starting %@..."), self.streamConfig.appName]];
+    _stageLabel.font = [UIFont systemFontOfSize:18.0 weight:UIFontWeightSemibold];
     [_stageLabel sizeToFit];
     _stageLabel.textAlignment = NSTextAlignmentCenter;
     _stageLabel.textColor = [UIColor whiteColor];
@@ -105,9 +108,9 @@ static const CGFloat MIN_EXIT_SWIPE_DISTANCE = 100;
 #if TARGET_OS_TV
     [_spinner setActivityIndicatorViewStyle:UIActivityIndicatorViewStyleLarge];
 #else
-    [_spinner setActivityIndicatorViewStyle:UIActivityIndicatorViewStyleMedium];
+    [_spinner setActivityIndicatorViewStyle:UIActivityIndicatorViewStyleLarge];
 #endif
-    [_spinner setColor:[UIColor whiteColor]];
+    [_spinner setColor:[UIColor colorWithRed:0.784 green:0.753 blue:1.0 alpha:1.0]];
     [_spinner sizeToFit];
     [_spinner startAnimating];
     _spinner.center = CGPointMake(self.view.frame.size.width / 2, self.view.frame.size.height / 2 - _stageLabel.frame.size.height - _spinner.frame.size.height);
@@ -154,13 +157,13 @@ static const CGFloat MIN_EXIT_SWIPE_DISTANCE = 100;
     [_tipLabel setUserInteractionEnabled:NO];
     
 #if TARGET_OS_TV
-    [_tipLabel setText:@"Tip: Tap the Play/Pause button on the Apple TV Remote to disconnect from your PC"];
+    [_tipLabel setText:MLString(@"stream.tip.tvos", @"Tip: Tap the Play/Pause button on the Apple TV Remote to disconnect from your PC")];
 #else
-    [_tipLabel setText:@"Tip: Swipe from the left edge to disconnect from your PC"];
+    [_tipLabel setText:MLString(@"stream.tip.ios", @"Tip: Swipe from the left edge to disconnect from your PC")];
 #endif
-    
+    _tipLabel.font = [UIFont systemFontOfSize:14.0 weight:UIFontWeightMedium];
     [_tipLabel sizeToFit];
-    _tipLabel.textColor = [UIColor whiteColor];
+    _tipLabel.textColor = [UIColor colorWithRed:0.612 green:0.659 blue:0.741 alpha:1.0];
     _tipLabel.textAlignment = NSTextAlignmentCenter;
     _tipLabel.center = CGPointMake(self.view.frame.size.width / 2, self.view.frame.size.height * 0.9);
     
@@ -316,14 +319,17 @@ static const CGFloat MIN_EXIT_SWIPE_DISTANCE = 100;
             [_overlayView setTextAlignment:NSTextAlignmentCenter];
         }
         
-        [_overlayView setTextColor:[UIColor lightGrayColor]];
-        [_overlayView setBackgroundColor:[UIColor blackColor]];
+        [_overlayView setTextColor:[UIColor colorWithWhite:0.95 alpha:1.0]];
+        [_overlayView setBackgroundColor:[UIColor colorWithRed:0.06 green:0.08 blue:0.12 alpha:0.78]];
+        _overlayView.layer.cornerRadius = 10.0;
+        _overlayView.layer.cornerCurve = kCACornerCurveContinuous;
+        _overlayView.clipsToBounds = YES;
+        _overlayView.textContainerInset = UIEdgeInsetsMake(6.0, 10.0, 6.0, 10.0);
 #if TARGET_OS_TV
-        [_overlayView setFont:[UIFont systemFontOfSize:24]];
+        [_overlayView setFont:[UIFont monospacedDigitSystemFontOfSize:22 weight:UIFontWeightMedium]];
 #else
-        [_overlayView setFont:[UIFont systemFontOfSize:12]];
+        [_overlayView setFont:[UIFont monospacedDigitSystemFontOfSize:12 weight:UIFontWeightMedium]];
 #endif
-        [_overlayView setAlpha:0.5];
         [self.view addSubview:_overlayView];
     }
     
@@ -453,8 +459,8 @@ static const CGFloat MIN_EXIT_SWIPE_DISTANCE = 100;
         NSString* message;
         
         if (portTestResults != ML_TEST_RESULT_INCONCLUSIVE && portTestResults != 0) {
-            title = @"Connection Error";
-            message = @"Your device's network connection is blocking Moonlight. Streaming may not work while connected to this network.";
+            title = MLString(@"stream.conn_error", @"Connection Error");
+            message = MLString(@"stream.err.network_blocked", @"Your device's network connection is blocking Moonlight.");
         }
         else {
             switch (errorCode) {
@@ -463,29 +469,29 @@ static const CGFloat MIN_EXIT_SWIPE_DISTANCE = 100;
                     return;
                     
                 case ML_ERROR_NO_VIDEO_TRAFFIC:
-                    title = @"Connection Error";
-                    message = @"No video received from host.";
+                    title = MLString(@"stream.conn_error", @"Connection Error");
+                    message = MLString(@"stream.err.no_video", @"No video received from host.");
                     if (portFlags != 0) {
                         char failingPorts[256];
                         LiStringifyPortFlags(portFlags, "\n", failingPorts, sizeof(failingPorts));
-                        message = [message stringByAppendingString:[NSString stringWithFormat:@"\n\nCheck your firewall and port forwarding rules for port(s):\n%s", failingPorts]];
+                        message = [message stringByAppendingString:[NSString stringWithFormat:MLString(@"stream.err.check_ports", @"\n\nCheck your firewall and port forwarding rules for port(s):\n%s"), failingPorts]];
                     }
                     break;
                     
                 case ML_ERROR_NO_VIDEO_FRAME:
-                    title = @"Connection Error";
-                    message = @"Your network connection isn't performing well. Reduce your video bitrate setting or try a faster connection.";
+                    title = MLString(@"stream.conn_error", @"Connection Error");
+                    message = MLString(@"stream.err.no_video_frame", @"Your network connection isn't performing well. Reduce your video bitrate setting or try a faster connection.");
                     break;
                     
                 case ML_ERROR_UNEXPECTED_EARLY_TERMINATION:
                 case ML_ERROR_PROTECTED_CONTENT:
-                    title = @"Connection Error";
-                    message = @"Something went wrong on your host PC when starting the stream.\n\nMake sure you don't have any DRM-protected content open on your host PC. You can also try restarting your host PC.\n\nIf the issue persists, try reinstalling your GPU drivers and GeForce Experience.";
+                    title = MLString(@"stream.conn_error", @"Connection Error");
+                    message = MLString(@"stream.err.drm", @"Something went wrong on your host PC when starting the stream.");
                     break;
                     
                 case ML_ERROR_FRAME_CONVERSION:
-                    title = @"Connection Error";
-                    message = @"The host PC reported a fatal video encoding error.\n\nTry disabling HDR mode, changing the streaming resolution, or changing your host PC's display resolution.";
+                    title = MLString(@"stream.conn_error", @"Connection Error");
+                    message = MLString(@"stream.err.frame_conversion", @"The host PC reported a fatal video encoding error.");
                     break;
                     
                 default:
@@ -500,8 +506,8 @@ static const CGFloat MIN_EXIT_SWIPE_DISTANCE = 100;
                         errorString = [NSString stringWithFormat:@"%d", errorCode];
                     }
                     
-                    title = @"Connection Terminated";
-                    message = [NSString stringWithFormat: @"The connection was terminated\n\nError code: %@", errorString];
+                    title = MLString(@"stream.conn_terminated", @"Connection Terminated");
+                    message = [NSString stringWithFormat:MLString(@"stream.err.terminated_code", @"The connection was terminated\n\nError code: %@"), errorString];
                     break;
                 }
             }
@@ -511,7 +517,7 @@ static const CGFloat MIN_EXIT_SWIPE_DISTANCE = 100;
                                                                               message:message
                                                                        preferredStyle:UIAlertControllerStyleAlert];
         [Utils addHelpOptionToDialog:conTermAlert];
-        [conTermAlert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:^(UIAlertAction* action){
+        [conTermAlert addAction:[UIAlertAction actionWithTitle:MLString(@"common.ok", @"OK") style:UIAlertActionStyleDefault handler:^(UIAlertAction* action){
             [self returnToMainFrame];
         }]];
         [self presentViewController:conTermAlert animated:YES completion:nil];
@@ -523,9 +529,9 @@ static const CGFloat MIN_EXIT_SWIPE_DISTANCE = 100;
 - (void) stageStarting:(const char*)stageName {
     Log(LOG_I, @"Starting %s", stageName);
     dispatch_async(dispatch_get_main_queue(), ^{
-        NSString* lowerCase = [NSString stringWithFormat:@"%s in progress...", stageName];
-        NSString* titleCase = [[[lowerCase substringToIndex:1] uppercaseString] stringByAppendingString:[lowerCase substringFromIndex:1]];
-        [self->_stageLabel setText:titleCase];
+        NSString* rawStage = [NSString stringWithUTF8String:stageName];
+        NSString* displayStage = rawStage.length > 0 ? [[[rawStage substringToIndex:1] uppercaseString] stringByAppendingString:[rawStage substringFromIndex:1]] : rawStage;
+        [self->_stageLabel setText:[NSString stringWithFormat:MLString(@"stream.stage_progress", @"%@ in progress..."), displayStage]];
         [self->_stageLabel sizeToFit];
         self->_stageLabel.center = CGPointMake(self.view.frame.size.width / 2, self->_stageLabel.center.y);
     });
@@ -543,21 +549,21 @@ static const CGFloat MIN_EXIT_SWIPE_DISTANCE = 100;
         // Allow the display to go to sleep now
         [UIApplication sharedApplication].idleTimerDisabled = NO;
         
-        NSString* message = [NSString stringWithFormat:@"%s failed with error %d", stageName, errorCode];
+        NSString* message = [NSString stringWithFormat:MLString(@"stream.err.stage_failed", @"%s failed with error %d"), stageName, errorCode];
         if (portTestFlags != 0) {
             char failingPorts[256];
             LiStringifyPortFlags(portTestFlags, "\n", failingPorts, sizeof(failingPorts));
-            message = [message stringByAppendingString:[NSString stringWithFormat:@"\n\nCheck your firewall and port forwarding rules for port(s):\n%s", failingPorts]];
+            message = [message stringByAppendingString:[NSString stringWithFormat:MLString(@"stream.err.check_ports", @"\n\nCheck your firewall and port forwarding rules for port(s):\n%s"), failingPorts]];
         }
         if (portTestResults != ML_TEST_RESULT_INCONCLUSIVE && portTestResults != 0) {
-            message = [message stringByAppendingString:@"\n\nYour device's network connection is blocking Moonlight. Streaming may not work while connected to this network."];
+            message = [message stringByAppendingString:MLString(@"host.blocked_suffix", @"\n\nYour device's network connection is blocking Moonlight.")];
         }
         
-        UIAlertController* alert = [UIAlertController alertControllerWithTitle:@"Connection Failed"
+        UIAlertController* alert = [UIAlertController alertControllerWithTitle:MLString(@"stream.conn_failed", @"Connection Failed")
                                                                        message:message
                                                                 preferredStyle:UIAlertControllerStyleAlert];
         [Utils addHelpOptionToDialog:alert];
-        [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:^(UIAlertAction* action){
+        [alert addAction:[UIAlertAction actionWithTitle:MLString(@"common.ok", @"OK") style:UIAlertActionStyleDefault handler:^(UIAlertAction* action){
             [self returnToMainFrame];
         }]];
         [self presentViewController:alert animated:YES completion:nil];
@@ -573,11 +579,11 @@ static const CGFloat MIN_EXIT_SWIPE_DISTANCE = 100;
         // Allow the display to go to sleep now
         [UIApplication sharedApplication].idleTimerDisabled = NO;
         
-        UIAlertController* alert = [UIAlertController alertControllerWithTitle:@"Connection Error"
+        UIAlertController* alert = [UIAlertController alertControllerWithTitle:MLString(@"stream.conn_error", @"Connection Error")
                                                                        message:message
                                                                 preferredStyle:UIAlertControllerStyleAlert];
         [Utils addHelpOptionToDialog:alert];
-        [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:^(UIAlertAction* action){
+        [alert addAction:[UIAlertAction actionWithTitle:MLString(@"common.ok", @"OK") style:UIAlertActionStyleDefault handler:^(UIAlertAction* action){
             [self returnToMainFrame];
         }]];
         [self presentViewController:alert animated:YES completion:nil];
@@ -624,10 +630,10 @@ static const CGFloat MIN_EXIT_SWIPE_DISTANCE = 100;
                 
             case CONN_STATUS_POOR:
                 if (self->_streamConfig.bitRate > 5000) {
-                    [self updateOverlayText:@"Slow connection to PC\nReduce your bitrate"];
+                    [self updateOverlayText:MLString(@"stream.warn.slow_bitrate", @"Slow connection to host\nReduce your bitrate")];
                 }
                 else {
-                    [self updateOverlayText:@"Poor connection to PC"];
+                    [self updateOverlayText:MLString(@"stream.warn.poor_conn", @"Poor connection to host")];
                 }
                 break;
         }
@@ -752,13 +758,21 @@ static const CGFloat MIN_EXIT_SWIPE_DISTANCE = 100;
     return NO;
 }
 
+#if defined(__IPHONE_27_1)
 - (UIVerticalBarBehavior)preferredVerticalBarBehavior API_AVAILABLE(ios(27.1)) {
     // The stream is fullscreen video, so keep the vertical bar on
     // displays like the inner display of iPhone Duo out of the way
     return UIVerticalBarBehaviorDisabled;
 }
+#endif
 
 - (BOOL)prefersPointerLocked {
+    // When Remote Desktop Pointer Mode is enabled, keep the pointer unlocked
+    // so UIKit UIPointerInteraction delivers iPadOS native cursor coordinates.
+    if (_settings.remoteDesktopPointerMode) {
+        return NO;
+    }
+
     // Pointer lock breaks the UIKit mouse APIs, which is a problem because
     // GCMouse is horribly broken on iOS 14.0 for certain mice. Only lock
     // the cursor if there is a GCMouse present.

@@ -10,18 +10,35 @@
 
 @implementation LoadingFrameViewController {
     BOOL presented;
+    UIView *_hudView;
 };
 
 - (void)viewDidLoad {
     [super viewDidLoad];
+#if !TARGET_OS_TV
+    self.view.backgroundColor = [UIColor colorWithWhite:0.0 alpha:0.45];
+    UIBlurEffect *blur = [UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemMaterialDark];
+    UIVisualEffectView *hud = [[UIVisualEffectView alloc] initWithEffect:blur];
+    hud.frame = CGRectMake(0, 0, 84.0, 84.0);
+    hud.layer.cornerRadius = 20.0;
+    hud.layer.cornerCurve = kCACornerCurveContinuous;
+    hud.layer.borderWidth = 1.0;
+    hud.layer.borderColor = [UIColor colorWithWhite:1.0 alpha:0.12].CGColor;
+    hud.clipsToBounds = YES;
+    hud.center = CGPointMake(self.view.bounds.size.width / 2, self.view.bounds.size.height / 2);
+    _hudView = hud;
+    [self.view insertSubview:_hudView belowSubview:self.loadingSpinner];
+#endif
     // center the loading spinner
-    self.loadingSpinner.center = CGPointMake(self.view.frame.size.width / 2, self.view.frame.size.height / 2);
+    self.loadingSpinner.center = CGPointMake(self.view.bounds.size.width / 2, self.view.bounds.size.height / 2);
 }
 
 - (void)viewDidLayoutSubviews {
     [super viewDidLayoutSubviews];
     // keep the loading spinner centered if our size changes
-    self.loadingSpinner.center = CGPointMake(self.view.bounds.size.width / 2, self.view.bounds.size.height / 2);
+    CGPoint center = CGPointMake(self.view.bounds.size.width / 2, self.view.bounds.size.height / 2);
+    _hudView.center = center;
+    self.loadingSpinner.center = center;
 }
 
 - (UIViewController*) activeViewController {

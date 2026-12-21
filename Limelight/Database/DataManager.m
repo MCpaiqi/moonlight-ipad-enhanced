@@ -77,6 +77,17 @@
     }];
 }
 
+- (void) savePointerSettingsWithMouseSensitivity:(float)mouseSensitivity
+                               scrollSensitivity:(float)scrollSensitivity
+                        remoteDesktopPointerMode:(BOOL)remoteDesktopPointerMode {
+    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+    float clampedMouse = fminf(fmaxf(mouseSensitivity, 0.5f), 5.0f);
+    float clampedScroll = fminf(fmaxf(scrollSensitivity, 0.2f), 3.0f);
+    [defaults setFloat:clampedMouse forKey:kMoonlightMouseSensitivityKey];
+    [defaults setFloat:clampedScroll forKey:kMoonlightScrollSensitivityKey];
+    [defaults setBool:remoteDesktopPointerMode forKey:kMoonlightRemoteDesktopPointerModeKey];
+}
+
 - (void) updateHost:(TemporaryHost *)host {
     [_managedObjectContext performBlockAndWait:^{
         // Add a new persistent managed object if one doesn't exist

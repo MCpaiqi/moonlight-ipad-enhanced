@@ -1,0 +1,2 @@
+/* Localized versions of Info.plist keys (Simplified Chinese) */
+"NSLocalNetworkUsageDescription" = "Moonlight 需要访问本地网络以发现并连接局域网内的电脑主机进行串流。";

@@ -55,7 +55,7 @@
         return;
     }
     else if (pairStatus == NULL || appversion == NULL || serverState == NULL) {
-        [_callbacks launchFailed:@"Failed to connect to PC"];
+        [_callbacks launchFailed:MLString(@"stream.err.connect_pc", @"Failed to connect to PC")];
         return;
     }
 
@@ -65,7 +65,7 @@
     
     if (![pairStatus isEqualToString:@"1"]) {
         // Not paired
-        [_callbacks launchFailed:@"Device not paired to PC"];
+        [_callbacks launchFailed:MLString(@"stream.err.not_paired", @"Device not paired to PC")];
         return;
     }
     
@@ -75,7 +75,7 @@
         // We can't directly identify Pascal, but we can look for HEVC Main10 which was added in the same generation.
         NSString* codecSupport = [serverInfoResp getStringTag:@"ServerCodecModeSupport"];
         if (codecSupport == nil || !([codecSupport intValue] & 0x200)) {
-            [_callbacks launchFailed:@"Your host PC's GPU doesn't support streaming video resolutions over 4K."];
+            [_callbacks launchFailed:MLString(@"stream.err.over_4k", @"Your host PC's GPU doesn't support streaming video resolutions over 4K.")];
             return;
         }
     }
@@ -124,7 +124,7 @@
         Log(LOG_E, @"Failed Launch Response: %@", launchResp.statusMessage);
         return FALSE;
     } else if (gameSession == NULL || [gameSession isEqualToString:@"0"]) {
-        [_callbacks launchFailed:@"Failed to launch app"];
+        [_callbacks launchFailed:MLString(@"stream.err.launch_app", @"Failed to launch app")];
         Log(LOG_E, @"Failed to parse game session");
         return FALSE;
     }
@@ -142,7 +142,7 @@
         Log(LOG_E, @"Failed Resume Response: %@", resumeResp.statusMessage);
         return FALSE;
     } else if (resume == NULL || [resume isEqualToString:@"0"]) {
-        [_callbacks launchFailed:@"Failed to resume app"];
+        [_callbacks launchFailed:MLString(@"stream.err.resume_app", @"Failed to resume app")];
         Log(LOG_E, @"Failed to parse resume response");
         return FALSE;
     }
@@ -165,7 +165,7 @@
     uint32_t rtt, variance;
     NSString* latencyString;
     if (LiGetEstimatedRttInfo(&rtt, &variance)) {
-        latencyString = [NSString stringWithFormat:@"%u ms (variance: %u ms)", rtt, variance];
+        latencyString = [NSString stringWithFormat:MLString(@"stream.stats.rtt", @"%u ms (var %u ms)"), rtt, variance];
     }
     else {
         latencyString = @"N/A";
@@ -173,7 +173,7 @@
     
     NSString* hostProcessingString;
     if (stats.framesWithHostProcessingLatency != 0) {
-        hostProcessingString = [NSString stringWithFormat:@"\nHost processing latency min/max/avg: %.1f/%.1f/%.1f ms",
+        hostProcessingString = [NSString stringWithFormat:MLString(@"stream.stats.host_latency", @"\nHost latency min/max/avg: %.1f / %.1f / %.1f ms"),
                                 stats.minHostProcessingLatency / 10.f,
                                 stats.maxHostProcessingLatency / 10.f,
                                 (float)stats.totalHostProcessingLatency / stats.framesWithHostProcessingLatency / 10.f];
@@ -183,7 +183,7 @@
     }
     
     float interval = stats.endTime - stats.startTime;
-    return [NSString stringWithFormat:@"Video stream: %dx%d %.2f FPS (Codec: %@)\nFrames dropped by your network connection: %.2f%%\nAverage network latency: %@%@",
+    return [NSString stringWithFormat:MLString(@"stream.stats.format", @"Stream: %dx%d · %.1f FPS (%@)\nDropped: %.2f%% · RTT: %@%@"),
             _config.width,
             _config.height,
             stats.totalFrames / interval,

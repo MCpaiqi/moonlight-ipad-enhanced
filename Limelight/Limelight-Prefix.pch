@@ -21,4 +21,6 @@
 #import <Foundation/Foundation.h>
 #import <CoreData/CoreData.h>
 #import "Logger.h"
+
+#define MLString(key, fallback) NSLocalizedStringWithDefaultValue((key), nil, [NSBundle mainBundle], (fallback), nil)
 #endif

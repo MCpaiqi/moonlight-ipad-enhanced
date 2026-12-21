@@ -7,6 +7,7 @@
 //
 
 #import "RelativeTouchHandler.h"
+#import "DataManager.h"
 
 #include <Limelight.h>
 
@@ -19,6 +20,10 @@ static const int REFERENCE_HEIGHT = 720;
     BOOL isDragging;
     NSTimer* dragTimer;
     NSUInteger peakTouchCount;
+    float mouseSensitivity;
+    float scrollSensitivity;
+    float accumulatedDeltaX;
+    float accumulatedDeltaY;
     
 #if TARGET_OS_TV
     UIGestureRecognizer* remotePressRecognizer;
@@ -31,6 +36,12 @@ static const int REFERENCE_HEIGHT = 720;
 - (id)initWithView:(StreamView*)view {
     self = [self init];
     self->view = view;
+
+    TemporarySettings* settings = [[[DataManager alloc] init] getSettings];
+    self->mouseSensitivity = settings.mouseSensitivity;
+    self->scrollSensitivity = settings.scrollSensitivity;
+    self->accumulatedDeltaX = 0.0f;
+    self->accumulatedDeltaY = 0.0f;
     
 #if TARGET_OS_TV
     remotePressRecognizer = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(remoteButtonPressed:)];
@@ -88,12 +99,16 @@ static const int REFERENCE_HEIGHT = 720;
         if (touchLocation.x != currentLocation.x ||
             touchLocation.y != currentLocation.y)
         {
-            int deltaX = (currentLocation.x - touchLocation.x) * (REFERENCE_WIDTH / view.bounds.size.width);
-            int deltaY = (currentLocation.y - touchLocation.y) * (REFERENCE_HEIGHT / view.bounds.size.height);
+            accumulatedDeltaX += (currentLocation.x - touchLocation.x) * (REFERENCE_WIDTH / view.bounds.size.width) * mouseSensitivity;
+            accumulatedDeltaY += (currentLocation.y - touchLocation.y) * (REFERENCE_HEIGHT / view.bounds.size.height) * mouseSensitivity;
+            int deltaX = (int)accumulatedDeltaX;
+            int deltaY = (int)accumulatedDeltaY;
+            touchLocation = currentLocation;
             
             if (deltaX != 0 || deltaY != 0) {
                 LiSendMouseMoveEvent(deltaX, deltaY);
-                touchLocation = currentLocation;
+                accumulatedDeltaX -= deltaX;
+                accumulatedDeltaY -= deltaY;
                 
                 // If we've moved far enough to confirm this wasn't just human/machine error,
                 // mark it as such.
@@ -108,7 +123,7 @@ static const int REFERENCE_HEIGHT = 720;
         
         CGPoint avgLocation = CGPointMake((firstLocation.x + secondLocation.x) / 2, (firstLocation.y + secondLocation.y) / 2);
         if (touchLocation.y != avgLocation.y) {
-            LiSendHighResScrollEvent((avgLocation.y - touchLocation.y) * 10);
+            LiSendHighResScrollEvent((short)((avgLocation.y - touchLocation.y) * 10.0f * scrollSensitivity));
         }
 
         // If we've moved far enough to confirm this wasn't just human/machine error,

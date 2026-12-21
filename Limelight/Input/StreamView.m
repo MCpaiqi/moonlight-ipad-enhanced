@@ -32,6 +32,8 @@
     float lastMouseX;
     float lastMouseY;
     CGPoint lastScrollTranslation;
+    BOOL remoteDesktopPointerMode;
+    float scrollSensitivity;
     
     UIResponder* touchHandler;
     
@@ -57,6 +59,8 @@
 
     // The video can extend past our bounds when it's scaled to fill them
     self->videoScalingMode = settings.videoScalingMode;
+    self->remoteDesktopPointerMode = settings.remoteDesktopPointerMode;
+    self->scrollSensitivity = settings.scrollSensitivity;
     self.clipsToBounds = (videoScalingMode == VIDEO_SCALING_FILL);
 
     keysDown = [[NSMutableSet alloc] init];
@@ -114,6 +118,7 @@
     UIHoverGestureRecognizer *stylusHoverRecognizer = [[UIHoverGestureRecognizer alloc] initWithTarget:self action:@selector(sendStylusHoverEvent:)];
     stylusHoverRecognizer.allowedTouchTypes = @[@(UITouchTypePencil)];
     [self addGestureRecognizer:stylusHoverRecognizer];
+#if defined(__IPHONE_27_1)
     if (@available(iOS 27.1, *)) {
         lastHingeStatus = UIHingeStatusUnknown;
         __weak typeof(self) weakSelf = self;
@@ -130,6 +135,7 @@
         }];
         [self addInteraction:hingeInteraction];
     }
+#endif
 #endif
     
     // This is critical to ensure keyboard events are delivered to this
@@ -485,6 +491,12 @@
     }
 }
 
+#if !TARGET_OS_TV
+- (BOOL)shouldUseGCMouse {
+    return !self->remoteDesktopPointerMode && [GCMouse current] != nil;
+}
+#endif
+
 - (BOOL)handleMouseButtonEvent:(int)buttonAction forTouches:(NSSet *)touches withEvent:(UIEvent *)event {
 #if !TARGET_OS_TV
     UITouch* touch = [touches anyObject];
@@ -492,7 +504,7 @@
         // iPhone only supports mice through AssistiveTouch, which doesn't always
         // give us the mouse buttons through GCMouse. Use these button events until
         // GCMouse delivers one, so each click isn't sent to the host twice.
-        if ([GCMouse current] != nil &&
+        if ([self shouldUseGCMouse] &&
             ([UIDevice currentDevice].userInterfaceIdiom != UIUserInterfaceIdiomPhone ||
              [controllerSupport hasReceivedMouseButtonEvents])) {
             // We'll handle this with GCMouse. Do nothing here.
@@ -554,7 +566,7 @@
     
     UITouch *touch = [touches anyObject];
     if (touch.type == UITouchTypeIndirectPointer) {
-        if ([GCMouse current] != nil) {
+        if ([self shouldUseGCMouse]) {
             // We'll handle this with GCMouse. Do nothing here.
             return;
         }
@@ -683,7 +695,7 @@
 - (UIPointerRegion *)pointerInteraction:(UIPointerInteraction *)interaction
                        regionForRequest:(UIPointerRegionRequest *)request
                           defaultRegion:(UIPointerRegion *)defaultRegion {
-    if ([GCMouse current] != nil) {
+    if ([self shouldUseGCMouse]) {
         // We'll handle this with GCMouse. On iPhone, the system pointer comes from
         // AssistiveTouch, so keep it hidden over the stream (see styleForRegion)
         // instead of showing it in addition to the host's cursor.
@@ -727,10 +739,10 @@
     }
     
     CGPoint currentScrollTranslation = [gesture translationInView:self];
-    const short translationMultiplier = 120 * 20; // WHEEL_DELTA * 20
+    const float translationMultiplier = 120.0f * 20.0f * self->scrollSensitivity; // WHEEL_DELTA * 20 * sensitivity
     
     {
-        short translationDeltaY = ((currentScrollTranslation.y - lastScrollTranslation.y) / self.bounds.size.height) * translationMultiplier;
+        short translationDeltaY = (short)(((currentScrollTranslation.y - lastScrollTranslation.y) / self.bounds.size.height) * translationMultiplier);
         if (translationDeltaY != 0) {
             LiSendHighResScrollEvent(translationDeltaY);
             lastScrollTranslation = currentScrollTranslation;
@@ -738,7 +750,7 @@
     }
 
     {
-        short translationDeltaX = ((currentScrollTranslation.x - lastScrollTranslation.x) / self.bounds.size.width) * translationMultiplier;
+        short translationDeltaX = (short)(((currentScrollTranslation.x - lastScrollTranslation.x) / self.bounds.size.width) * translationMultiplier);
         if (translationDeltaX != 0) {
             // Direction is reversed from vertical scrolling
             LiSendHighResHScrollEvent(-translationDeltaX);

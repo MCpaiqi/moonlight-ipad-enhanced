@@ -1,0 +1,156 @@
+/* Navigation & Main Screen */
+"nav.settings" = "设置";
+"nav.hosts" = "主机";
+"nav.searching_hosts" = "正在搜索局域网主机…";
+"nav.select_host" = "选择主机";
+"host.add_manually" = "手动添加主机";
+"host.add_manually_msg" = "如果未能自动发现局域网内的电脑，请输入主机 IP 地址或域名";
+"host.status.offline" = "离线";
+"host.status.online_paired" = "在线 · 已配对";
+"host.status.online_unpaired" = "在线 · 未配对";
+"host.status.connecting" = "正在连接…";
+"host.action.wake" = "网络唤醒 (WOL)";
+"host.action.view_all_apps" = "显示全部应用";
+"host.action.nvidia_eos" = "NVIDIA GameStream 停服说明";
+"host.action.test_network" = "网络连通性测试";
+"host.action.connection_help" = "连接故障排查";
+"host.action.remove" = "移除主机";
+"host.wol.title" = "网络唤醒";
+"host.wol.no_mac" = "主机 MAC 地址未知，无法发送唤醒数据包。";
+"host.wol.sent" = "已发送唤醒请求，主机可能需要片刻才能启动。如无法唤醒，请检查主机的 Wake-on-LAN 设置。";
+"host.nettest.title" = "网络测试完成";
+"host.nettest.ok" = "当前网络未拦截 Moonlight 串流端口。如果仍无法连接，请检查主机防火墙设置。";
+"host.nettest.inconclusive" = "无法连接测试服务器，请检查网络连接后重试。";
+"host.nettest.blocked" = "当前网络可能拦截了以下 Moonlight 端口，串流可能受限：\n\n%s";
+"host.dns_error_title" = "网络错误";
+"host.dns_error_msg" = "无法解析主机地址。";
+"host.blocked_suffix" = "\n\n当前网络环境可能拦截了 Moonlight 连接，串流可能无法正常工作。";
+
+/* Pairing */
+"pair.title" = "配对主机";
+"pair.pin_message" = "请在主机端输入以下 PIN 码：%@\n\n如果主机运行的是 Sunshine，请打开 Sunshine Web 控制台的 PIN 页面输入。";
+"pair.failed_title" = "配对失败";
+"pair.err.gen_pin" = "生成 PIN 码失败";
+"pair.err.missing_xml" = "服务器返回数据不完整";
+"pair.err.load_cert" = "加载客户端证书或密钥失败";
+"pair.err.init" = "初始化配对会话失败";
+"pair.err.cert_invalid" = "服务器证书无效";
+"pair.err.cert_missing" = "缺少服务器证书";
+"pair.err.incorrect_pin" = "PIN 码错误";
+"pair.err.in_progress" = "已有正在进行的配对请求，请稍后再试。";
+"pair.err.crypto" = "加密握手失败";
+"pair.err.invalid_resp" = "服务器响应无效";
+"pair.err.no_resp" = "服务器无响应";
+"pair.err.busy" = "主机上仍有未结束的串流会话，无法配对。请先关闭正在运行的应用或重启主机后重试。";
+"pair.err.declined" = "主机拒绝了配对请求。";
+"pair.err.generic" = "配对失败";
+
+/* Apps */
+"app.hidden" = "已隐藏";
+"app.running_other" = "当前正在运行：%@";
+"app.running_badge" = "运行中";
+"app.action.launch" = "启动应用";
+"app.action.resume" = "恢复串流";
+"app.action.resume_running" = "恢复当前运行的应用";
+"app.action.quit" = "关闭应用";
+"app.action.quit_and_start" = "关闭当前应用并启动此应用";
+"app.action.show" = "取消隐藏";
+"app.action.hide" = "隐藏应用";
+"app.quit_failed_title" = "关闭应用失败";
+"app.quit_failed_msg" = "无法关闭应用。如果该会话由其他设备发起，请在对应设备上退出。";
+
+/* Common Buttons */
+"common.ok" = "确定";
+"common.cancel" = "取消";
+"common.help" = "帮助";
+"common.no" = "关";
+"common.yes" = "开";
+"common.auto" = "自动";
+
+/* Settings Header & Sections */
+"settings.title" = "串流设置";
+"settings.subtitle" = "Moonlight 远程桌面增强版";
+"settings.section.pointer" = "触控板与鼠标";
+"settings.section.video" = "画面与视频";
+"settings.section.input" = "屏幕触控与手柄";
+"settings.section.advanced" = "音频与高级";
+
+/* Pointer / Trackpad Settings */
+"settings.pointer_mode" = "外接指针模式";
+"settings.pointer_mode.relative" = "相对移动";
+"settings.pointer_mode.remote_desktop" = "远程桌面原生";
+"settings.pointer_mode.hint_relative" = "适合大多数场景，可通过下方滑块自由调整妙控键盘触控板与鼠标灵敏度。";
+"settings.pointer_mode.hint_remote_desktop" = "直接映射 iPadOS 原生光标位置与丝滑加速曲线，最适合连接 Mac 远程办公。";
+"settings.mouse_sensitivity" = "触控板 / 鼠标灵敏度";
+"settings.scroll_sensitivity" = "双指滚动速度";
+
+/* Video & Display Settings */
+"settings.resolution" = "分辨率";
+"settings.resolution.safe_area" = "安全区";
+"settings.resolution.full" = "全屏";
+"settings.resolution.custom" = "自定义";
+"settings.resolution.recommend_prefix" = "主机建议分辨率";
+"settings.resolution.custom_title" = "输入自定义分辨率";
+"settings.resolution.width_placeholder" = "视频宽度 (像素)";
+"settings.resolution.height_placeholder" = "视频高度 (像素)";
+"settings.resolution.custom_selected_title" = "已设置自定义分辨率";
+"settings.resolution.custom_selected_msg" = "如果主机未自动切换分辨率，请在 Mac 或 Sunshine 虚拟显示器中手动设置为对应分辨率。\n\n客户端或主机不支持的分辨率可能导致串流失败。";
+"settings.framerate" = "帧率";
+"settings.bitrate" = "视频码率";
+"settings.video_scaling" = "画面缩放";
+"settings.video_scaling.fit" = "适应";
+"settings.video_scaling.fill" = "填充";
+"settings.video_scaling.stretch" = "拉伸";
+"settings.codec" = "首选视频编码";
+"settings.hdr" = "HDR (测试版)";
+"settings.hdr.unsupported" = "当前设备不支持 HDR";
+"settings.frame_pacing" = "帧率平滑策略";
+"settings.frame_pacing.latency" = "最低延迟";
+"settings.frame_pacing.smooth" = "最流畅画面";
+
+/* Touch & Controller Settings */
+"settings.touch_mode" = "屏幕触控模式";
+"settings.touch_mode.trackpad" = "模拟触控板";
+"settings.touch_mode.touchscreen" = "直接触控";
+"settings.osc" = "屏幕虚拟手柄";
+"settings.osc.off" = "关闭";
+"settings.osc.auto" = "自动";
+"settings.osc.simple" = "精简";
+"settings.osc.full" = "完整";
+"settings.multi_controller" = "多手柄模式";
+"settings.multi_controller.single" = "单手柄";
+"settings.multi_controller.auto" = "自动识别";
+"settings.swap_abxy" = "交换 A/B 与 X/Y 按键";
+
+/* Audio & Advanced Settings */
+"settings.audio_on_pc" = "同时在主机端播放音频";
+"settings.optimize_games" = "自动优化游戏设置";
+"settings.stats_overlay" = "串流性能监控浮层";
+
+/* Stream View & Errors */
+"stream.starting" = "正在启动 %@…";
+"stream.stage_progress" = "正在进行：%@…";
+"stream.tip.ios" = "提示：从屏幕左侧边缘向右滑动即可断开连接";
+"stream.tip.tvos" = "提示：按下 Apple TV 遥控器的播放/暂停键即可断开连接";
+"stream.conn_error" = "连接错误";
+"stream.conn_failed" = "连接失败";
+"stream.conn_interrupted" = "连接中断";
+"stream.conn_terminated" = "连接已断开";
+"stream.err.network_blocked" = "当前设备的网络拦截了 Moonlight 通信，无法在此网络环境下正常串流。";
+"stream.err.no_video" = "未收到主机发送的视频画面。";
+"stream.err.check_ports" = "\n\n请检查防火墙和端口转发规则，确保以下端口开放：\n%s";
+"stream.err.no_video_frame" = "当前网络质量不佳，建议适当降低视频码率或更换更快的网络。";
+"stream.err.drm" = "主机端启动串流时发生异常。\n\n请确认主机未打开受 DRM 保护的内容，或尝试重启主机 / Sunshine 服务。";
+"stream.err.frame_conversion" = "主机端报告了严重的视频编码错误。\n\n请尝试关闭 HDR、更改串流分辨率或调整主机显示器分辨率。";
+"stream.err.terminated_code" = "串流连接已意外断开\n\n错误码：%@";
+"stream.err.stage_failed" = "阶段 %s 失败（错误码：%d）";
+"stream.err.connect_pc" = "无法连接到主机";
+"stream.err.not_paired" = "当前设备尚未与主机配对";
+"stream.err.over_4k" = "主机显卡不支持高于 4K 的串流分辨率。";
+"stream.err.launch_app" = "启动远程应用失败";
+"stream.err.resume_app" = "恢复远程应用失败";
+"stream.warn.slow_bitrate" = "网络连接较慢，建议降低码率";
+"stream.warn.poor_conn" = "网络连接不稳定";
+"stream.stats.format" = "画面：%dx%d · %.1f FPS（%@）\n网络丢帧：%.2f%% · 延迟：%@%@";
+"stream.stats.rtt" = "%u ms（抖动 %u ms）";
+"stream.stats.host_latency" = "\n主机编码延迟（最小/最大/平均）：%.1f / %.1f / %.1f ms";

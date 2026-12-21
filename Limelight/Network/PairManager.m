@@ -33,7 +33,7 @@
     NSString* PIN = [self generatePIN];
     [_callback startPairing:PIN];
     if (PIN == nil) {
-        [_callback pairFailed:@"Failed to generate PIN"];
+        [_callback pairFailed:MLString(@"pair.err.gen_pin", @"Failed to generate PIN")];
         return;
     }
     
@@ -44,7 +44,7 @@
         if (![[serverInfoResp getStringTag:@"PairStatus"] isEqual:@"1"]) {
             NSString* appversion = [serverInfoResp getStringTag:@"appversion"];
             if (appversion == nil || [appversion length] == 0) {
-                [_callback pairFailed:@"Missing XML element"];
+                [_callback pairFailed:MLString(@"pair.err.missing_xml", @"Missing XML element")];
                 return;
             }
             [self initiatePairWithPin:PIN forAppVersion:appversion withState:[serverInfoResp getStringTag:@"state"]];
@@ -87,7 +87,7 @@
     NSString* clientCertPem = _clientCert != nil ? [[NSString alloc] initWithData:_clientCert encoding:NSUTF8StringEncoding] : nil;
     NSString* clientKeyPem = clientKeyData != nil ? [[NSString alloc] initWithData:clientKeyData encoding:NSUTF8StringEncoding] : nil;
     if (clientCertPem == nil || clientKeyPem == nil) {
-        [self finishPairing:bgId withError:@"Failed to load client certificate or key"];
+        [self finishPairing:bgId withError:MLString(@"pair.err.load_cert", @"Failed to load client certificate or key")];
         return;
     }
 
@@ -116,7 +116,7 @@
 
     PPAIRING_CONTEXT ctx = LiAllocatePairingContext(&config);
     if (ctx == NULL) {
-        [self finishPairing:bgId withError:@"Failed to initialize pairing"];
+        [self finishPairing:bgId withError:MLString(@"pair.err.init", @"Failed to initialize pairing")];
         return;
     }
 
@@ -144,7 +144,7 @@
             if (unverifiedServerCert == nil) {
                 Log(LOG_E, @"Failed to parse plaincert");
                 if (transportError == nil) {
-                    transportError = @"Server certificate invalid";
+                    transportError = MLString(@"pair.err.cert_invalid", @"Server certificate invalid");
                 }
                 LiFreeHttpRequestData(req);
                 continue;
@@ -154,7 +154,7 @@
         if (req->useHttps && unverifiedServerCert == nil) {
             Log(LOG_E, @"Missing unverified server certificate for HTTPS pairing request");
             if (transportError == nil) {
-                transportError = @"Server certificate missing";
+                transportError = MLString(@"pair.err.cert_missing", @"Server certificate missing");
             }
             LiFreeHttpRequestData(req);
             continue;
@@ -192,37 +192,37 @@
     switch (status) {
         case LI_PS_OK:
             if (unverifiedServerCert == nil) {
-                [self finishPairing:bgId withError:@"Server certificate missing"];
+                [self finishPairing:bgId withError:MLString(@"pair.err.cert_missing", @"Server certificate missing")];
             } else {
                 [self finishPairing:bgId withSuccess:unverifiedServerCert];
             }
             break;
         case LI_PS_INCORRECT_PIN:
-            [self finishPairing:bgId withError:@"Incorrect PIN"];
+            [self finishPairing:bgId withError:MLString(@"pair.err.incorrect_pin", @"Incorrect PIN")];
             break;
         case LI_PS_ALREADY_IN_PROGRESS:
-            [self finishPairing:bgId withError:@"Another pairing attempt is already in progress."];
+            [self finishPairing:bgId withError:MLString(@"pair.err.in_progress", @"Another pairing attempt is already in progress.")];
             break;
         case LI_PS_CRYPTO_ERROR:
-            [self finishPairing:bgId withError:@"Pairing failed due to a cryptographic error"];
+            [self finishPairing:bgId withError:MLString(@"pair.err.crypto", @"Pairing failed due to a cryptographic error")];
             break;
         case LI_PS_INVALID_RESP:
-            [self finishPairing:bgId withError:@"Invalid response from server"];
+            [self finishPairing:bgId withError:MLString(@"pair.err.invalid_resp", @"Invalid response from server")];
             break;
         case LI_PS_MISSING_RESP:
-            [self finishPairing:bgId withError:(transportError != nil ? transportError : @"No response from server")];
+            [self finishPairing:bgId withError:(transportError != nil ? transportError : MLString(@"pair.err.no_resp", @"No response from server"))];
             break;
         case LI_PS_SERVER_ERROR:
             // GFE does not allow pairing while a server is busy, but Sunshine does. We give it a try and display the busy error if it fails.
             if ([state containsString:@"MJOLNIR"] && [state hasSuffix:@"_SERVER_BUSY"]) {
-                [self finishPairing:bgId withError:@"You cannot pair while a previous session is still running on the host PC. Quit any running games or reboot the host PC, then try pairing again."];
+                [self finishPairing:bgId withError:MLString(@"pair.err.busy", @"You cannot pair while a previous session is still running on the host PC.")];
             } else {
-                [self finishPairing:bgId withError:@"Pairing was declined by the target."];
+                [self finishPairing:bgId withError:MLString(@"pair.err.declined", @"Pairing was declined by the target.")];
             }
             break;
         case LI_PS_FAILED:
         default:
-            [self finishPairing:bgId withError:@"Pairing failed"];
+            [self finishPairing:bgId withError:MLString(@"pair.err.generic", @"Pairing failed")];
             break;
     }
 }

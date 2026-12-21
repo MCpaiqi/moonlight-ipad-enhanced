@@ -1398,9 +1398,11 @@ const int FrontViewPositionNone = 0xff;
     [self setNeedsUpdateOfHomeIndicatorAutoHidden];
     [self setNeedsUpdateOfScreenEdgesDeferringSystemGestures];
     [self setNeedsUpdateOfPrefersPointerLocked];
+#if defined(__IPHONE_27_1)
     if (@available(iOS 27.1, *)) {
         [self setNeedsUpdateOfVerticalBarConfiguration];
     }
+#endif
 }
 
 - (UIViewController*)childViewControllerForHomeIndicatorAutoHidden

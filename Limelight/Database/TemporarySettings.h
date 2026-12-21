@@ -8,6 +8,10 @@
 
 #import "Settings+CoreDataClass.h"
 
+extern NSString * const kMoonlightMouseSensitivityKey;
+extern NSString * const kMoonlightScrollSensitivityKey;
+extern NSString * const kMoonlightRemoteDesktopPointerModeKey;
+
 typedef NS_ENUM(int32_t, ResolutionMode) {
     RESOLUTION_MODE_FIXED = 0,
     RESOLUTION_MODE_SAFE_AREA = 1,
@@ -44,6 +48,9 @@ typedef NS_ENUM(int32_t, ResolutionMode) {
     VIDEO_SCALING_FILL,
     VIDEO_SCALING_STRETCH,
 } videoScalingMode;
+@property (nonatomic) float mouseSensitivity;
+@property (nonatomic) float scrollSensitivity;
+@property (nonatomic) BOOL remoteDesktopPointerMode;
 
 - (id) initFromSettings:(Settings*)settings;
 

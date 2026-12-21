@@ -9,12 +9,35 @@
 #import "TemporarySettings.h"
 #import "OnScreenControls.h"
 
+NSString * const kMoonlightMouseSensitivityKey = @"ml_mouseSensitivity";
+NSString * const kMoonlightScrollSensitivityKey = @"ml_scrollSensitivity";
+NSString * const kMoonlightRemoteDesktopPointerModeKey = @"ml_remoteDesktopPointerMode";
+
 @implementation TemporarySettings
 
 - (id) initFromSettings:(Settings*)settings {
     self = [self init];
     
     self.parent = settings;
+
+    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+    [defaults registerDefaults:@{
+        kMoonlightMouseSensitivityKey: @(2.0f),
+        kMoonlightScrollSensitivityKey: @(1.0f),
+        kMoonlightRemoteDesktopPointerModeKey: @(NO),
+    }];
+    float savedMouseSens = [defaults floatForKey:kMoonlightMouseSensitivityKey];
+    if (savedMouseSens < 0.5f || savedMouseSens > 5.0f) {
+        savedMouseSens = 2.0f;
+    }
+    self.mouseSensitivity = savedMouseSens;
+
+    float savedScrollSens = [defaults floatForKey:kMoonlightScrollSensitivityKey];
+    if (savedScrollSens < 0.2f || savedScrollSens > 3.0f) {
+        savedScrollSens = 1.0f;
+    }
+    self.scrollSensitivity = savedScrollSens;
+    self.remoteDesktopPointerMode = [defaults boolForKey:kMoonlightRemoteDesktopPointerModeKey];
     
 #if TARGET_OS_TV
     // Apply default values from our Root.plist

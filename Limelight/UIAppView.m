@@ -15,6 +15,8 @@ static const float REFRESH_CYCLE = 1.0f;
     TemporaryApp* _app;
     UILabel* _appLabel;
     UIImageView* _appOverlay;
+    UIView* _runningBadge;
+    CAGradientLayer* _fallbackGradient;
     UIImageView* _appImage;
     NSCache* _artCache;
     id<AppCallback> _callback;
@@ -141,6 +143,14 @@ static UIImage* noImage;
         [_appOverlay removeFromSuperview];
         _appOverlay = nil;
     }
+    if (_runningBadge != nil) {
+        [_runningBadge removeFromSuperview];
+        _runningBadge = nil;
+    }
+    if (_fallbackGradient != nil) {
+        [_fallbackGradient removeFromSuperlayer];
+        _fallbackGradient = nil;
+    }
     if (_appLabel != nil) {
         [_appLabel removeFromSuperview];
         _appLabel = nil;
@@ -179,13 +189,43 @@ static UIImage* noImage;
         _appOverlay.layer.shadowOpacity = 1;
         _appOverlay.layer.shadowRadius = 4.0;
         _appOverlay.contentMode = UIViewContentModeScaleAspectFit;
+
+#if !TARGET_OS_TV
+        _runningBadge = [[UIView alloc] init];
+        _runningBadge.userInteractionEnabled = NO;
+        _runningBadge.backgroundColor = [UIColor colorWithRed:0.16 green:0.72 blue:0.50 alpha:0.92];
+        _runningBadge.layer.cornerRadius = 9.0;
+        _runningBadge.layer.cornerCurve = kCACornerCurveContinuous;
+
+        UILabel *badgeText = [[UILabel alloc] init];
+        badgeText.text = MLString(@"app.running_badge", @"Running");
+        badgeText.font = [UIFont systemFontOfSize:11.0 weight:UIFontWeightSemibold];
+        badgeText.textColor = [UIColor whiteColor];
+        [badgeText sizeToFit];
+        badgeText.frame = CGRectMake(8.0, 3.0, badgeText.bounds.size.width, badgeText.bounds.size.height);
+        _runningBadge.frame = CGRectMake(8.0, 8.0, badgeText.bounds.size.width + 16.0, badgeText.bounds.size.height + 6.0);
+        [_runningBadge addSubview:badgeText];
+#endif
     }
     
     if (noAppImage) {
+#if !TARGET_OS_TV
+        _appImage.image = nil;
+        _appImage.backgroundColor = [UIColor colorWithRed:0.102 green:0.122 blue:0.169 alpha:1.0];
+        _fallbackGradient = [CAGradientLayer layer];
+        _fallbackGradient.frame = _appImage.bounds;
+        _fallbackGradient.colors = @[
+            (id)[UIColor colorWithRed:0.145 green:0.169 blue:0.243 alpha:1.0].CGColor,
+            (id)[UIColor colorWithRed:0.082 green:0.098 blue:0.141 alpha:1.0].CGColor,
+        ];
+        _fallbackGradient.startPoint = CGPointMake(0.0, 0.0);
+        _fallbackGradient.endPoint = CGPointMake(1.0, 1.0);
+        [_appImage.layer insertSublayer:_fallbackGradient atIndex:0];
+#endif
         _appLabel = [[UILabel alloc] init];
         [_appLabel setTextColor:[UIColor whiteColor]];
         [_appLabel setText:_app.name];
-        [_appLabel setFont:[UIFont systemFontOfSize:24]];
+        [_appLabel setFont:[UIFont systemFontOfSize:20 weight:UIFontWeightSemibold]];
         [_appLabel setBaselineAdjustment:UIBaselineAdjustmentAlignCenters];
         [_appLabel setTextAlignment:NSTextAlignmentCenter];
         [_appLabel setLineBreakMode:NSLineBreakByWordWrapping];
@@ -200,6 +240,9 @@ static UIImage* noImage;
 #else
     [self addSubview:_appLabel];
     [self addSubview:_appOverlay];
+    if (_runningBadge != nil) {
+        [self addSubview:_runningBadge];
+    }
 #endif
 }
 

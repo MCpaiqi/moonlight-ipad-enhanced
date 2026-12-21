@@ -1,0 +1,156 @@
+/* Navigation & Main Screen */
+"nav.settings" = "Settings";
+"nav.hosts" = "Hosts";
+"nav.searching_hosts" = "Searching for PCs on your network...";
+"nav.select_host" = "Select Host";
+"host.add_manually" = "Add Host Manually";
+"host.add_manually_msg" = "If Moonlight doesn't find your local PC automatically, enter its IP address or hostname";
+"host.status.offline" = "Offline";
+"host.status.online_paired" = "Online · Paired";
+"host.status.online_unpaired" = "Online · Not Paired";
+"host.status.connecting" = "Connecting...";
+"host.action.wake" = "Wake PC";
+"host.action.view_all_apps" = "View All Apps";
+"host.action.nvidia_eos" = "NVIDIA GameStream End-of-Service";
+"host.action.test_network" = "Test Network";
+"host.action.connection_help" = "Connection Help";
+"host.action.remove" = "Remove Host";
+"host.wol.title" = "Wake-On-LAN";
+"host.wol.no_mac" = "Host MAC unknown, unable to send WOL packet.";
+"host.wol.sent" = "Successfully sent wake-up request. It may take a few moments for the PC to wake.";
+"host.nettest.title" = "Network Test Complete";
+"host.nettest.ok" = "This network does not appear to be blocking Moonlight. If you still have trouble connecting, check your PC's firewall settings.";
+"host.nettest.inconclusive" = "The network test could not be performed because none of Moonlight's testing servers were reachable.";
+"host.nettest.blocked" = "Your current network connection seems to be blocking Moonlight.\n\nBlocked ports:\n%s";
+"host.dns_error_title" = "Network Error";
+"host.dns_error_msg" = "Failed to resolve host.";
+"host.blocked_suffix" = "\n\nYour device's network connection is blocking Moonlight. Streaming may not work while connected to this network.";
+
+/* Pairing */
+"pair.title" = "Pairing";
+"pair.pin_message" = "Enter the following PIN on the host machine: %@\n\nIf your host PC is running Sunshine, open the Sunshine Web UI to enter the PIN.";
+"pair.failed_title" = "Pairing Failed";
+"pair.err.gen_pin" = "Failed to generate PIN";
+"pair.err.missing_xml" = "Missing XML element";
+"pair.err.load_cert" = "Failed to load client certificate or key";
+"pair.err.init" = "Failed to initialize pairing";
+"pair.err.cert_invalid" = "Server certificate invalid";
+"pair.err.cert_missing" = "Server certificate missing";
+"pair.err.incorrect_pin" = "Incorrect PIN";
+"pair.err.in_progress" = "Another pairing attempt is already in progress.";
+"pair.err.crypto" = "Pairing failed due to a cryptographic error";
+"pair.err.invalid_resp" = "Invalid response from server";
+"pair.err.no_resp" = "No response from server";
+"pair.err.busy" = "You cannot pair while a previous session is still running on the host PC.";
+"pair.err.declined" = "Pairing was declined by the target.";
+"pair.err.generic" = "Pairing failed";
+
+/* Apps */
+"app.hidden" = "Hidden";
+"app.running_other" = "%@ is currently running";
+"app.running_badge" = "Running";
+"app.action.launch" = "Launch App";
+"app.action.resume" = "Resume App";
+"app.action.resume_running" = "Resume Running App";
+"app.action.quit" = "Quit App";
+"app.action.quit_and_start" = "Quit Running App and Start";
+"app.action.show" = "Show App";
+"app.action.hide" = "Hide App";
+"app.quit_failed_title" = "Quitting App Failed";
+"app.quit_failed_msg" = "Failed to quit app. If this app was started by another device, you'll need to quit from that device.";
+
+/* Common Buttons */
+"common.ok" = "OK";
+"common.cancel" = "Cancel";
+"common.help" = "Help";
+"common.no" = "Off";
+"common.yes" = "On";
+"common.auto" = "Auto";
+
+/* Settings Header & Sections */
+"settings.title" = "Settings";
+"settings.subtitle" = "Moonlight Remote Desktop Edition";
+"settings.section.pointer" = "Trackpad & Mouse";
+"settings.section.video" = "Video & Display";
+"settings.section.input" = "Touch & Controller";
+"settings.section.advanced" = "Audio & Advanced";
+
+/* Pointer / Trackpad Settings */
+"settings.pointer_mode" = "External Pointer Mode";
+"settings.pointer_mode.relative" = "Relative";
+"settings.pointer_mode.remote_desktop" = "Native Desktop";
+"settings.pointer_mode.hint_relative" = "Adjustable Magic Keyboard trackpad & mouse sensitivity using the slider below.";
+"settings.pointer_mode.hint_remote_desktop" = "Uses iPadOS native cursor position & acceleration curve for Mac remote desktop.";
+"settings.mouse_sensitivity" = "Trackpad / Mouse Sensitivity";
+"settings.scroll_sensitivity" = "Two-Finger Scroll Speed";
+
+/* Video & Display Settings */
+"settings.resolution" = "Resolution";
+"settings.resolution.safe_area" = "Safe Area";
+"settings.resolution.full" = "Full";
+"settings.resolution.custom" = "Custom";
+"settings.resolution.recommend_prefix" = "Host Resolution";
+"settings.resolution.custom_title" = "Enter Custom Resolution";
+"settings.resolution.width_placeholder" = "Video Width";
+"settings.resolution.height_placeholder" = "Video Height";
+"settings.resolution.custom_selected_title" = "Custom Resolution Selected";
+"settings.resolution.custom_selected_msg" = "If the host does not switch automatically, set the matching resolution manually on your host display.\n\nUnsupported resolutions may cause streaming errors.";
+"settings.framerate" = "Frame Rate";
+"settings.bitrate" = "Video Bitrate";
+"settings.video_scaling" = "Video Scaling";
+"settings.video_scaling.fit" = "Fit";
+"settings.video_scaling.fill" = "Fill";
+"settings.video_scaling.stretch" = "Stretch";
+"settings.codec" = "Preferred Codec";
+"settings.hdr" = "HDR (Beta)";
+"settings.hdr.unsupported" = "Unsupported on this device";
+"settings.frame_pacing" = "Frame Pacing";
+"settings.frame_pacing.latency" = "Lowest Latency";
+"settings.frame_pacing.smooth" = "Smoothest Video";
+
+/* Touch & Controller Settings */
+"settings.touch_mode" = "Touchscreen Mode";
+"settings.touch_mode.trackpad" = "Trackpad";
+"settings.touch_mode.touchscreen" = "Direct Touch";
+"settings.osc" = "On-Screen Controls";
+"settings.osc.off" = "Off";
+"settings.osc.auto" = "Auto";
+"settings.osc.simple" = "Simple";
+"settings.osc.full" = "Full";
+"settings.multi_controller" = "Multi-Controller Mode";
+"settings.multi_controller.single" = "Single";
+"settings.multi_controller.auto" = "Auto";
+"settings.swap_abxy" = "Swap A/B and X/Y Buttons";
+
+/* Audio & Advanced Settings */
+"settings.audio_on_pc" = "Play Audio on Host";
+"settings.optimize_games" = "Optimize Game Settings";
+"settings.stats_overlay" = "Statistics Overlay";
+
+/* Stream View & Errors */
+"stream.starting" = "Starting %@...";
+"stream.stage_progress" = "%@ in progress...";
+"stream.tip.ios" = "Tip: Swipe from the left edge to disconnect";
+"stream.tip.tvos" = "Tip: Tap Play/Pause on the Apple TV Remote to disconnect";
+"stream.conn_error" = "Connection Error";
+"stream.conn_failed" = "Connection Failed";
+"stream.conn_interrupted" = "Connection Interrupted";
+"stream.conn_terminated" = "Connection Terminated";
+"stream.err.network_blocked" = "Your device's network connection is blocking Moonlight. Streaming may not work while connected to this network.";
+"stream.err.no_video" = "No video received from host.";
+"stream.err.check_ports" = "\n\nCheck your firewall and port forwarding rules for port(s):\n%s";
+"stream.err.no_video_frame" = "Your network connection isn't performing well. Reduce your video bitrate setting or try a faster connection.";
+"stream.err.drm" = "Something went wrong on your host PC when starting the stream.\n\nMake sure no DRM-protected content is open, or try restarting your host PC.";
+"stream.err.frame_conversion" = "The host PC reported a fatal video encoding error.\n\nTry disabling HDR mode or changing the streaming resolution.";
+"stream.err.terminated_code" = "The connection was terminated\n\nError code: %@";
+"stream.err.stage_failed" = "%s failed with error %d";
+"stream.err.connect_pc" = "Failed to connect to PC";
+"stream.err.not_paired" = "Device not paired to PC";
+"stream.err.over_4k" = "Your host PC's GPU doesn't support streaming video resolutions over 4K.";
+"stream.err.launch_app" = "Failed to launch app";
+"stream.err.resume_app" = "Failed to resume app";
+"stream.warn.slow_bitrate" = "Slow connection to host\nReduce your bitrate";
+"stream.warn.poor_conn" = "Poor connection to host";
+"stream.stats.format" = "Stream: %dx%d · %.1f FPS (%@)\nDropped: %.2f%% · RTT: %@%@";
+"stream.stats.rtt" = "%u ms (var %u ms)";
+"stream.stats.host_latency" = "\nHost latency min/max/avg: %.1f / %.1f / %.1f ms";

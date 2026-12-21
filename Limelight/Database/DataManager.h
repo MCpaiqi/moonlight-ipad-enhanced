@@ -31,6 +31,10 @@
                     statsOverlay:(BOOL)statsOverlay
                 videoScalingMode:(uint32_t)videoScalingMode;
 
+- (void) savePointerSettingsWithMouseSensitivity:(float)mouseSensitivity
+                               scrollSensitivity:(float)scrollSensitivity
+                        remoteDesktopPointerMode:(BOOL)remoteDesktopPointerMode;
+
 - (NSArray*) getHosts;
 - (void) updateHost:(TemporaryHost*)host;
 - (void) updateAppsForExistingHost:(TemporaryHost *)host;
