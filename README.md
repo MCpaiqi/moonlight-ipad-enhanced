@@ -1,3 +1,14 @@
+# Moonlight iOS/iPadOS (Remote Desktop & Magic Keyboard Enhanced)
+
+基于 [moonlight-ios](https://github.com/moonlight-stream/moonlight-ios) 的增强定制版，针对 **iPad 妙控键盘连接 Mac (Sunshine) 远程办公** 进行了专项优化：
+
+- **触控板 / 鼠标灵敏度滑块**（`0.5x ~ 5.0x`，默认 `2.0x`）与**双指滚动速度滑块**（`0.2x ~ 3.0x`）
+- **外接指针模式切换**：支持「相对移动」与「远程桌面原生」（使用 iPadOS 原生光标与加速曲线）
+- **暗色毛玻璃卡片 UI 美化**与**完整简体中文汉化**
+- **GitHub Actions 自动打包未签名 `.ipa`**（可直接导入 LiveContainer / 侧载工具安装）
+
+---
+
 # Moonlight iOS/tvOS
 
 [![CI](https://github.com/moonlight-stream/moonlight-ios/actions/workflows/ci.yml/badge.svg)](https://github.com/moonlight-stream/moonlight-ios/actions/workflows/ci.yml)
